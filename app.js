@@ -15,6 +15,7 @@ const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice
 const actual = () => edicion || D.borrador;
 const guardarDatos = () => {
   try { localStorage.setItem(CLAVE, JSON.stringify(D)); } catch (e) { alert('No se pudo guardar. Liberá espacio en el teléfono.'); }
+  if (window.alGuardar) window.alGuardar();
 };
 const avisar = (t) => { const a = $('#aviso'); a.textContent = t; a.hidden = !t; clearTimeout(avisar.t); if (t) avisar.t = setTimeout(() => { a.hidden = true; }, 5000); };
 
@@ -127,6 +128,7 @@ const pantallas = {
   ajustes: () => {
     const p = D.productos.find((x) => x.id === editProd) || { nombre: '', cat: '', unidad: '' };
     return ['Ajustes', D.productos.length + ' producto(s)',
+      (window.panelNube ? window.panelNube() : '') +
       `<label>Nombre del vendedor<input id="vendedor" value="${esc(D.vendedor)}"></label>
       <h2>${editProd ? 'Editar producto' : 'Nuevo producto'}</h2>
       <label>Nombre<input id="pNombre" value="${esc(p.nombre)}"></label>
@@ -220,7 +222,7 @@ const acciones = {
     $('#varios').value.split('\n').forEach((r) => { const [nombre, c, u] = r.split(';').map((x) => (x || '').trim()); if (nombre && agregarProducto(nombre, c, u)) n++; });
     guardarDatos(); mostrar(); avisar('Se agregaron ' + n + ' producto(s).');
   },
-  copia: () => compartir(new Blob([JSON.stringify(D)], { type: 'text/plain' }), 'copia-pedidos-' + new Date().toLocaleDateString('es-AR').replace(/\//g, '-') + '.txt')
+  copia: () => compartir(new Blob([JSON.stringify({ ...D, uid: undefined, sync: undefined })], { type: 'text/plain' }), 'copia-pedidos-' + new Date().toLocaleDateString('es-AR').replace(/\//g, '-') + '.txt')
 };
 
 function refrescarCant(id) {
@@ -247,7 +249,7 @@ document.addEventListener('change', async (e) => {
     const c = JSON.parse(await e.target.files[0].text());
     if (!Array.isArray(c.productos) || !Array.isArray(c.pedidos)) throw new Error('formato');
     if (!confirm('¿Reemplazar todos los datos por los de esta copia?')) return;
-    D = { ...inicial(), ...c }; edicion = null; guardarDatos(); mostrar(); avisar('Copia restaurada.');
+    D = { ...inicial(), ...c, uid: D.uid, sync: D.sync }; edicion = null; guardarDatos(); mostrar(); avisar('Copia restaurada.');
   } catch (err) { avisar('Ese archivo no es una copia válida.'); }
 });
 
