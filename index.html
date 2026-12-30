@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5c4d">
+<title>Pedidos</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header><h1 id="titulo"></h1><div id="subtitulo"></div></header>
+<main id="vista"></main>
+<div id="aviso" role="status" hidden></div>
+<button id="barra" data-a="ir" data-v="resumen" hidden></button>
+<nav>
+  <button data-a="ir" data-v="cliente">Nuevo pedido</button>
+  <button data-a="ir" data-v="compras">Compras</button>
+  <button data-a="ir" data-v="repartos">Repartos</button>
+  <button data-a="ir" data-v="ajustes">Ajustes</button>
+</nav>
+<script src="jspdf.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
